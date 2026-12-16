@@ -355,8 +355,8 @@ var GROC={
   function dowOf(i){return i%7;}
   function phaseOf(w){return w<=5?1:w<=10?2:w<=15?3:4;}
   function mealWeek(w){if(w>=7&&w<=19)return w+2;if(w>=20)return w-6;return w;}
-  function wkLabel(k){return k>17?"February week "+(k-17):k>12?"January week "+(k-12):k>8?"December week "+(k-8):"Week "+k;}
-  function wkShort(k){return k>17?"Feb wk "+(k-17):k>12?"Jan wk "+(k-12):k>8?"Dec wk "+(k-8):"Week "+k;}
+  function wkLabel(k){return k>17?"February week "+(k-17):k>12?"January week "+(k-12):k>8?"December week "+(k-8):k>2?"November week "+(k-2):"October week "+k;}
+  function wkShort(k){return k>17?"Feb wk "+(k-17):k>12?"Jan wk "+(k-12):k>8?"Dec wk "+(k-8):k>2?"Nov wk "+(k-2):"Oct wk "+k;}
   function dayType(dow){return dow===6?"rest":(dow===1||dow===2)?"moderate":"hard";}
   function halve(s){return s.replace(/(\d+)×/g,function(m,n){return Math.max(1,Math.ceil(n/2))+"×";});}
 
@@ -1046,7 +1046,7 @@ GROC[8]=[["Meat and fish",["96/4 extra-lean ground beef, 2 lb (Mon; move to the 
     var T=[["t","Training",tc+"/"+tt],["f","Nutrition",nc+"/"+nt],["r","Recipes",wkShort(ui.rw)],["g","Grocery",wkShort(ui.gw)]];
     return "<div class=\"tabs\" role=\"tablist\">"+T.map(function(x){var on=ui.tab===x[0];return "<button type=\"button\" role=\"tab\" class=\"tab "+x[0]+(on?" on":"")+"\" data-tab=\""+x[0]+"\" aria-selected=\""+on+"\">"+x[1]+"<span class=\"cnt\">"+x[2]+"</span></button>";}).join("")+"</div>";
   }
-  function chips(attr,sel){var G=[["Fall",1,8],["Dec",9,12],["Jan",13,17],["Feb",18,21]],h="<div class=\"chips\" role=\"group\" aria-label=\"Meal plan week\">";G.forEach(function(g){h+="<div class=\"chiprow\"><span class=\"chiplab\">"+g[0]+"</span>";for(var k=g[1];k<=g[2];k++){h+="<button type=\"button\" class=\"chip"+(k===sel?" on":"")+"\" data-"+attr+"=\""+k+"\" aria-pressed=\""+(k===sel)+"\" aria-label=\""+wkLabel(k)+"\">"+(k-g[1]+1)+"</button>";}h+="</div>";});return h+"</div>";}
+  function chips(attr,sel){var G=[["Oct",1,2],["Nov",3,6],["Dec",9,12],["Jan",13,17],["Feb",18,21]],h="<div class=\"chips\" role=\"group\" aria-label=\"Meal plan week\">";G.forEach(function(g){h+="<div class=\"chiprow\"><span class=\"chiplab\">"+g[0]+"</span>";for(var k=g[1];k<=g[2];k++){h+="<button type=\"button\" class=\"chip"+(k===sel?" on":"")+"\" data-"+attr+"=\""+k+"\" aria-pressed=\""+(k===sel)+"\" aria-label=\""+wkLabel(k)+"\">"+(k-g[1]+1)+"</button>";}h+="</div>";});return h+"</div>";}
   function recipeBody(r,extra){return "<div class=\"rc-b\"><p class=\"rc-time\">"+r.time+"</p>"+(extra||"")+"<h4>Ingredients</h4><ul>"+r.ing.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ul><h4>Steps</h4><ol>"+r.st.map(function(x){return "<li>"+x+"</li>";}).join("")+"</ol>"+(r.plate?"<p><b>Your plate:</b> "+r.plate+"</p>":"")+(r.tip?"<p><b>Tip:</b> "+r.tip+"</p>":"")+"</div>";}
   function rCard(k,label,r,extra){var o=ui.openR===k;return "<li class=\"rc"+(o?" open":"")+"\"><button type=\"button\" class=\"rc-h\" data-rx=\""+k+"\" aria-expanded=\""+o+"\"><span class=\"rc-day\">"+label+"</span><span class=\"rc-t\">"+r.t+"</span><span class=\"chev\" aria-hidden=\"true\">›</span></button>"+(o?recipeBody(r,extra):"")+"</li>";}
   function recipesHtml(){
