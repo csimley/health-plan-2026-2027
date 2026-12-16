@@ -345,6 +345,9 @@ var GROC={
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   var PHASE = {1:"Foundation",2:"Build",3:"Power and speed",4:"Soccer-ready"};
   var DELOAD = {10:1,15:1,21:1};
+  var PAUSED = {8:1,9:1};
+  /* After the two-week break: Week 11 repeats Week 9, and Week 12 starts Power and speed with Week 11’s content. */
+  function trainWeek(w){return w===11?9:w===12?11:w;}
 
   /* ---------- dates ---------- */
   function dateOf(i){var d=new Date(2026,9,19);d.setDate(d.getDate()+i);return d;}
@@ -353,7 +356,7 @@ var GROC={
   function clamp(i){return Math.max(0,Math.min(TOTAL-1,i));}
   function weekOf(i){return Math.floor(i/7)+1;}
   function dowOf(i){return i%7;}
-  function phaseOf(w){return w<=5?1:w<=10?2:w<=15?3:4;}
+  function phaseOf(w){return w<=5?1:w<=11?2:w<=15?3:4;}
   function mealWeek(w){if(w>=7&&w<=19)return w+2;if(w>=20)return w-6;return w;}
   function wkLabel(k){return k>17?"February week "+(k-17):k>12?"January week "+(k-12):k>8?"December week "+(k-8):k>2?"November week "+(k-2):"October week "+k;}
   function wkShort(k){return k>17?"Feb wk "+(k-17):k>12?"Jan wk "+(k-12):k>8?"Dec wk "+(k-8):k>2?"Nov wk "+(k-2):"Oct wk "+k;}
@@ -459,8 +462,8 @@ var GROC={
   var TESTS={
     "1-0":"Baseline tests: side-view posture photo, side-view run video, Thomas test, kneeling heel sit, and prone heel-to-butt gap",
     "1-3":"Baseline: broad jump and vertical jump, 3 attempts each, before plyos",
-    "11-0":"Midpoint tests: posture photo, run video, Thomas test, heel sit, heel-to-butt gap, and your first 10-yd dash during speed work",
-    "11-3":"Midpoint: broad jump and vertical jump, before plyos",
+    "12-0":"Midpoint tests: posture photo, run video, Thomas test, heel sit, heel-to-butt gap, and your first 10-yd dash during speed work",
+    "12-3":"Midpoint: broad jump and vertical jump, before plyos",
     "13-0":"Get your DXA recheck done this week",
     "16-3":"First pro agility test, during change-of-direction work",
     "21-0":"Final tests: posture photo, run video, Thomas test, heel sit, heel-to-butt gap, and 10-yd dash",
@@ -480,17 +483,24 @@ var GROC={
     var S={h:"",s:"",items:[]}, test=TESTS[w+"-"+d];
     function add(id,t,m,x){S.items.push({id:id,t:t,m:m,x:x});}
     function lifts(rows){rows.forEach(function(r,k){var v=r[p];if(!v)return;add("lift"+k,dl?halve(v):v,r[0],k===0?OVERLOAD:null);});}
+    if(PAUSED[w]){
+      S.h="Training paused";S.s="Back on Monday, December 21";
+      if(d<6) add("walk","Optional: easy walk","20–30 min","Keeps you moving without adding fatigue. No make-up workouts. Keep doing the morning posture routine if you can.");
+      else{add("walk","Easy walk","15–30 min");add("log","Weekly log","7-day average weight and waist at the navel","Enter it in the Weekly Log table in your plan.");}
+      G.push(S);return {groups:G};
+    }
+    var tw=trainWeek(w);
     if(d<6) add("warm","Warm-up","10–12 min",WARMUP);
     if(test) add("test",test,"Testing","Use your team’s protocols so results compare directly. Record results in the Testing table in your plan.");
 
     if(d===0){
       S.h="Lower A + speed";S.s="60–75 min";
-      var sp=speed(w,p);add("speed",sp[1],sp[0]+" before lifting"+(dl?" (deload: half the reps)":""));
+      var sp=speed(tw,p);add("speed",sp[1],sp[0]+" before lifting"+(dl?" (deload: half the reps)":""));
       lifts(LOWER_A);
       S.note=RPE[p];
     } else if(d===1){
       S.h="Aerobic run";S.s="40–60 min";
-      add("run",run(w),"Grass, turf, track, or treadmill","Increase total running time by no more than 10–15% a week.");
+      add("run",run(tw),"Grass, turf, track, or treadmill","Increase total running time by no more than 10–15% a week.");
       add("core","Core and posture extras","Dead bug 3×6 each side, side plank 2×30 s each side, Pallof press 2×10 each side");
     } else if(d===2){
       S.h="Upper + posture strength";S.s="60–70 min";
@@ -499,22 +509,22 @@ var GROC={
       S.note=RPE[p];
     } else if(d===3){
       S.h="Lower B + plyos";S.s="60–75 min";
-      var pl=plyo(w,p);add("plyo",pl[1],pl[0]+" before lifting"+(dl?" (deload: half the reps)":""));
+      var pl=plyo(tw,p);add("plyo",pl[1],pl[0]+" before lifting"+(dl?" (deload: half the reps)":""));
       lifts(LOWER_B);
       S.note=RPE[p]+" The Nordics and Copenhagens are your hamstring and groin protection. Don’t skip them.";
     } else if(d===4){
       S.h="Conditioning";S.s="30–45 min";
-      add("cond",cond(w),"Intervals","Estimated max heart rate is about 183 bpm. Hard intervals should feel like a 7–9 out of 10.");
+      add("cond",cond(tw),"Intervals","Estimated max heart rate is about 183 bpm. Hard intervals should feel like a 7–9 out of 10.");
     } else if(d===5){
       S.h=p===4?"Soccer":"Long aerobic + ball";S.s=p===4?"60–90 min":"45–90 min";
       if(w===1) add("cooper","Baseline: Cooper 12-min run at a hard, controlled effort","Replaces Zone 2 today","Run or run-walk as far as you can in 12 minutes on a measured track. Finish with 10 min easy on the bike.");
-      else if(w===11) add("cooper","Midpoint: Cooper 12-min run","Replaces Zone 2 today","Same track and protocol as Week 1. Finish with 10 min easy.");
+      else if(w===12) add("cooper","Midpoint: Cooper 12-min run","Replaces Zone 2 today","Same track and protocol as Week 1. Finish with 10 min easy.");
       else if(w===21) add("cooper","Final: Cooper 12-min run","Replaces the long session","Same track and protocol as Week 1, then easy ball touches.");
-      if((p===2||p===3)&&w!==11) add("circ","Upper-body circuit",(dl?"2":"3")+" rounds, about 15 min","Push-ups, inverted rows, and DB curls, 10–12 reps each, before Zone 2.");
+      if((p===2||p===3)&&w!==12) add("circ","Upper-body circuit",(dl?"2":"3")+" rounds, about 15 min","Push-ups, inverted rows, and DB curls, 10–12 reps each, before Zone 2.");
       if(p===1&&w!==1){add("z2","Zone 2: bike or incline walk","30–40 min",ZONE2);add("ball","Ball touches","15 min of juggling and wall passes");}
       if(p===2){add("z2","Zone 2: mix running and bike",w===10?"25 min (deload)":"40–50 min",ZONE2);add("ball","Ball work","20 min");}
-      if(p===3&&w!==11){add("z2","Zone 2",w===15?"30 min (deload)":"50–60 min",ZONE2);add("ball","Ball work","20 min. Futsal or rondos if available.");}
-      if(w===11) add("ball","Ball work","20 min");
+      if(p===3&&w!==12){add("z2","Zone 2",w===15?"30 min (deload)":"50–60 min",ZONE2);add("ball","Ball work","20 min. Futsal or rondos if available.");}
+      if(w===12) add("ball","Ball work","20 min");
       if(p===4&&w!==21) add("play","Pickup soccer, futsal, or small-sided games","60–90 min","This is the real test. Full warm-up first, every time.");
       if(w===1) add("ball","Ball touches","15 min of juggling and wall passes");
     } else {
@@ -954,7 +964,7 @@ GROC[8]=[["Meat and fish",["96/4 extra-lean ground beef, 2 lb (Mon; move to the 
   }
 
   function nutrition(i){
-    var w=weekOf(i), d=dowOf(i), mw=mealWeek(w), dt=dayType(d), D=DIN[mw][d], G=[];
+    var w=weekOf(i), d=dowOf(i), mw=mealWeek(w), dt=PAUSED[w]?"rest":dayType(d), D=DIN[mw][d], G=[];
     var prevI=i-1, prev=prevI>=0?DIN[mealWeek(weekOf(prevI))][dowOf(prevI)]:null;
     var th=(THAW[mw][d]||[]);
     var am=[], mid=[], aft=[], eve=[];
@@ -1003,7 +1013,11 @@ GROC[8]=[["Meat and fish",["96/4 extra-lean ground beef, 2 lb (Mon; move to the 
 
   function notesFor(i){
     var w=weekOf(i), p=phaseOf(w), out=[];
-    if(w===10) out.push("<b>Deload and diet break.</b> Half the sets at the same weights and about half the running. Eat at maintenance, about 2,600 calories, by adding carbs. Take it even if you feel fine.");
+    if(PAUSED[w]) out.push("<b>Training paused.</b> You’re back on Monday, December 21. No make-up workouts. While you’re off, eat at your rest-day targets, keep the morning posture routine if you can, and walk most days.");
+    if(w===10) out.push("<b>Restart week after two weeks off.</b> Use the half sets shown, but start about 10% lighter than your last logged weights and stop every set with 3–4 reps in the tank. Run and do intervals at an easy-to-moderate effort. Expect extra soreness Tuesday and Wednesday. Christmas is Friday, so move the conditioning to Saturday or skip it. Eat at maintenance this week, about 2,600 calories, by adding carbs.");
+    if(w===11) out.push("<b>Rebuild week.</b> Full sets of the Build workouts (the same as Week 9). If the restart week went fine, go back to your last logged weights. Power and speed and your midpoint tests start next week.");
+    if(w===12) out.push("<b>Power and speed starts this week,</b> with your midpoint tests. This phase is three weeks plus the Week 15 deload, so the Soccer-ready phase still starts February 8.");
+    if(w>=10&&w<=12) out.push("<b>Careful zone.</b> Coming back from a break is when injuries happen. Bank the good days instead of adding more.");
     else if(w===15) out.push("<b>Deload week.</b> Half the sets at the same weights and about half the running and conditioning. Take it even if you feel fine.");
     else if(w===21) out.push("<b>Taper and final testing.</b> Half the sets, sharp but short sessions, and your final tests.");
     if(w===6) out.push("<b>Thanksgiving week.</b> If plans cut into your sessions, drop Friday’s intervals first and keep both lower-body days. Thursday’s dinner is a Thanksgiving-style turkey breast. If you’re eating elsewhere, fill half your plate with vegetables, take about 6 oz of skinless white meat, a modest scoop of potatoes, a small spoonful of stuffing, and go light on gravy. Pick pumpkin pie over pecan, or fruit.");
@@ -1075,7 +1089,7 @@ GROC[8]=[["Meat and fish",["96/4 extra-lean ground beef, 2 lb (Mon; move to the 
     var T=training(i), N=nutrition(i);
     var h="";
     h+="<section class=\"hero\"><h1 class=\"hero-date\">"+DOW[dw]+"<br>"+MON[d.getMonth()]+" "+d.getDate()+"</h1>";
-    h+="<div class=\"hero-sub\"><span>Week "+w+" of 21</span><span class=\"pill\">"+PHASE[p]+"</span><span class=\"pill food\">"+(N.targets.maint?"Maintenance":N.dt==="hard"?"Hard day":N.dt==="moderate"?"Moderate day":"Rest day")+"</span>"+(DELOAD[w]?"<span class=\"pill plain\">Deload</span>":"")+"</div></section>";
+    h+="<div class=\"hero-sub\"><span>Week "+w+" of 21</span><span class=\"pill\">"+PHASE[p]+"</span><span class=\"pill food\">"+(N.targets.maint?"Maintenance":N.dt==="hard"?"Hard day":N.dt==="moderate"?"Moderate day":"Rest day")+"</span>"+(DELOAD[w]?"<span class=\"pill plain\">Deload</span>":"")+(PAUSED[w]?"<span class=\"pill plain\">Paused</span>":"")+"</div></section>";
 
     h+="<div class=\"season\" role=\"group\" aria-label=\"21-week season\"><div class=\"season-bar\">";
     for(var k=1;k<=21;k++){h+="<button type=\"button\" class=\"seg p"+phaseOf(k)+(k===w?" cur":"")+(DELOAD[k]?" dl":"")+"\" data-week=\""+k+"\" aria-label=\"Week "+k+", "+PHASE[phaseOf(k)]+(DELOAD[k]?", deload":"")+"\"></button>";}
